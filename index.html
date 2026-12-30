@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دیده‌بان کریپتو</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#f3f5f7;--ink:#10151c;--mut:#5c6673;--line:#dfe3e8;--up:#0b5394;--dn:#c1121f;--upbg:#e2edf8;--dnbg:#fbe5e6;--avg:#c9730a}
+:root[data-t=dark]{color-scheme:dark;--bg:#0e131a;--card:#182029;--ink:#eef2f6;--mut:#9aa6b4;--line:#28323e;--up:#62a8f0;--dn:#ff6b74;--upbg:#14304c;--dnbg:#45191f;--avg:#f0a13c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 Vazirmatn,Tahoma,sans-serif;overflow-x:clip;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 0 calc(78px + max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)))}
+main,header{max-width:720px;margin:auto;padding:0 14px}header{padding-top:12px}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}.u{color:var(--up)}.d{color:var(--dn)}.m{color:var(--mut)}.s{font-size:13px}
+select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:4px 12px}
+select{font-size:16px;width:100%;font-weight:700}button{cursor:pointer}:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+.px{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 0}.px b{font-size:34px;line-height:1.25;font-weight:800}
+.seg{display:flex;gap:6px;margin:12px 0 8px}.seg button{flex:1;padding:2px 4px;font-size:14px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+svg{display:block;width:100%;direction:ltr;touch-action:pan-y}svg text{font-family:Vazirmatn,Tahoma,sans-serif;font-size:11px;fill:var(--mut)}
+.rd{min-height:1.8em;font-size:12px;color:var(--mut);direction:ltr;text-align:left;overflow-wrap:anywhere}
+h2{font-size:17px;margin:20px 0 6px}p{margin:6px 0}
+.box{background:var(--card);border-radius:14px;padding:12px 14px;margin:12px 0}.box ul{margin:0;padding-inline-start:18px}.box li{margin:4px 0}
+.big{font-size:19px;font-weight:700;line-height:1.55;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.two>div{border-radius:14px;padding:10px 12px;display:grid}.two b{font-size:21px;line-height:1.4;text-align:start}.i{background:var(--upbg)}.o{background:var(--dnbg)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--dn);margin:8px 0}.bar i{background:var(--up)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:400;color:var(--mut);font-size:13px}th,td{text-align:start;padding:9px 3px;border-bottom:1px solid var(--line)}td button{min-height:36px;padding:0 9px;font-weight:700}
+.pill{display:inline-block;border-radius:9px;padding:0 9px;font-size:13px;background:var(--card);color:var(--mut)}.pill.pu{background:var(--upbg);color:var(--up)}.pill.pd{background:var(--dnbg);color:var(--dn)}
+.err{background:var(--dnbg);border-radius:12px;padding:10px 14px;margin:12px 0}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)));z-index:3}nav div{max-width:720px;margin:auto;display:flex;gap:4px}
+nav button{flex:1;border:0;font-size:13px;padding:4px 2px;min-height:48px;color:var(--mut)}nav [aria-current]{color:var(--ink);font-weight:800;background:var(--card)}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--mut)}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-inline-end:5px;vertical-align:middle}
+@media(max-width:350px){.px b{font-size:28px}table{font-size:13px}}
+</style></head><body>
+<header><select id="coin" aria-label="انتخاب ارز"></select><div class="px"><b class="n" id="px">…</b><span id="ch"></span><span class="n m" id="eu"></span></div><div class="s m" id="hl"></div></header>
+<main id="v"><p class="m">در حال گرفتن داده…</p></main>
+<nav aria-label="بخش‌ها"><div id="tabs"></div></nav>
+<script>window._t = (s, ...v) => String.raw({ raw: s }, ...v); // the shared engine files name their texts with this
+/* Order-flow engine: order blocks, volume signals, price-zone sums. Pure functions. */
+(function (g) {
+  function atrOf(c, p = 14) { const r = Array(c.length).fill(null); let a = 0; for (let i = 1; i < c.length; i++) { const t = Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c)); if (i <= p) { a += t / p; if (i === p) r[i] = a; } else { a = (a * (p - 1) + t) / p; r[i] = a; } } return r; }
+  function relV(c, n = 20) { return c.map((x, i) => { if (i < n) return null; let s = 0; for (let j = i - n; j < i; j++) s += c[j].v; return s > 0 ? x.v / (s / n) : null; }); }
+  // An order block: the last opposite candle before a move of at least 1.5 ATR that closes beyond the 20-candle high or low.
+  function orderBlocks(c) {
+    const at = atrOf(c), rv = relV(c), n = c.length, out = [], used = new Set();
+    for (let j = 25; j < n - 1; j++) {
+      let hi = -Infinity, lo = Infinity, l4 = Infinity, h4 = -Infinity;
+      for (let q = j - 20; q < j; q++) { hi = Math.max(hi, c[q].h); lo = Math.min(lo, c[q].l); }
+      for (let q = j - 3; q <= j; q++) { l4 = Math.min(l4, c[q].l); h4 = Math.max(h4, c[q].h); }
+      const a = at[j]; if (!a) continue;
+      const d = c[j].c > hi && c[j].c - l4 > 1.5 * a ? 1 : c[j].c < lo && h4 - c[j].c > 1.5 * a ? -1 : 0; if (!d) continue;
+      let k = -1; for (let q = j - 1; q >= j - 6; q--) if (d * (c[q].c - c[q].o) < 0) { k = q; break; }
+      if (k < 0 || used.has(k)) continue; used.add(k);
+      const o = { d, k, j, t: c[k].t, lo: c[k].l, hi: c[k].h, power: (d > 0 ? c[j].c - l4 : h4 - c[j].c) / a, rv: rv[j], status: 'fresh', touches: 0, react: null };
+      let inside = false, first = -1; const near = d > 0 ? o.hi : o.lo, far = d > 0 ? o.lo : o.hi;
+      for (let m = j + 1; m < n; m++) {
+        const touch = d > 0 ? c[m].l <= near : c[m].h >= near;
+        if (touch && !inside) { o.touches++; if (first < 0) first = m; } inside = touch;
+        if (touch && o.status === 'fresh') o.status = 'tested';
+        if (first >= 0 && o.react == null && m > first && d * ((d > 0 ? c[m].h : c[m].l) - near) >= a) o.react = true;
+        if (m < n - 1 && d * (c[m].c - far) < 0) { o.status = 'broken'; if (o.react == null) o.react = false; o.tb = c[m].t; break; }
+      }
+      out.push(o);
+    }
+    const done = out.filter(o => o.react != null), st = d => { const a = done.filter(o => o.d === d); return { n: a.length, hit: a.filter(o => o.react).length }; };
+    return { list: out, buy: st(1), sell: st(-1) };
+  }
+  // Every rule reads closed candles only. The past result of a rule is compared with how often price moved that way anyway.
+  const VS = {
+    spike: { n: _t`جهش حجم هم‌جهت کندل`, x: _t`حجم ۲ برابر میانگین یا بیشتر، با بدنه‌ی بلند`, f: (F, i) => F.rv[i] >= 2 && Math.abs(F.c[i].c - F.c[i].o) > 0.55 * (F.c[i].h - F.c[i].l) ? Math.sign(F.c[i].c - F.c[i].o) : 0 },
+    brk: { n: _t`شکست با حجم بالا`, x: _t`بسته شدن بیرون سقف یا کف ۲۰ کندل با حجم ۱.۵ برابر`, f: (F, i) => F.rv[i] >= 1.5 ? (F.c[i].c > F.hi[i] ? 1 : F.c[i].c < F.lo[i] ? -1 : 0) : 0 },
+    fake: { n: _t`شکست با حجم ضعیف (احتمال فیک)`, x: _t`بسته شدن بیرون سقف یا کف ۲۰ کندل با حجم کمتر از ۰.۸ برابر؛ جهت سیگنال خلاف شکست است`, f: (F, i) => F.rv[i] != null && F.rv[i] < 0.8 ? (F.c[i].c > F.hi[i] ? -1 : F.c[i].c < F.lo[i] ? 1 : 0) : 0 },
+    climax: { n: _t`اوج حجم و خستگی حرکت`, x: _t`حجم ۲.۵ برابر بعد از حرکت بلند، و بسته شدن کندل در نیمه‌ی مخالف`, f: (F, i) => { if (!(F.rv[i] >= 2.5) || i < 10) return 0; const b = F.c[i], m = (b.c - F.c[i - 10].c) / F.at[i], p = (b.c - b.l) / (b.h - b.l || 1); return m > 2.5 && p < 0.5 ? -1 : m < -2.5 && p > 0.5 ? 1 : 0; } },
+    absorb: { n: _t`جذب سفارش (حجم بالا، حرکت کم)`, x: _t`حجم ۱.۸ برابر ولی دامنه‌ی کندل کمتر از ۰.۷ ATR؛ جهت سیگنال خلاف حرکت ۵ کندل قبل است`, f: (F, i) => F.rv[i] >= 1.8 && F.c[i].h - F.c[i].l < 0.7 * F.at[i] && i > 5 ? -Math.sign(F.c[i].c - F.c[i - 5].c) : 0 },
+    div: { n: _t`واگرایی حجم (OBV)`, x: _t`قیمت سقف یا کف تازه‌ی ۲۰ کندل زده ولی OBV همراهی نکرده`, f: (F, i) => F.c[i].h > F.hi[i] && F.obv[i] < F.obH[i] ? -1 : F.c[i].l < F.lo[i] && F.obv[i] > F.obL[i] ? 1 : 0 }
+  };
+  const HZ = 10;
+  function volume(c0) {
+    const c = c0.slice(0, -1), n = c.length; if (n < 80 || !c.some(x => x.v > 0)) return null;
+    const F = { c, at: atrOf(c), rv: relV(c), hi: [], lo: [], obv: [], obH: [], obL: [], cvd: [] }; let ob = 0, cv = 0;
+    for (let i = 0; i < n; i++) {
+      const b = c[i], w = b.h - b.l; ob += i ? Math.sign(b.c - c[i - 1].c) * b.v : 0; cv += w > 0 ? b.v * (2 * b.c - b.h - b.l) / w : 0; F.obv.push(ob); F.cvd.push(cv);
+      let h = -Infinity, l = Infinity, oh = -Infinity, ol = Infinity; for (let q = Math.max(0, i - 20); q < i; q++) { h = Math.max(h, c[q].h); l = Math.min(l, c[q].l); oh = Math.max(oh, F.obv[q]); ol = Math.min(ol, F.obv[q]); }
+      F.hi.push(i >= 20 ? h : Infinity); F.lo.push(i >= 20 ? l : -Infinity); F.obH.push(oh); F.obL.push(ol);
+    }
+    let up = 0, tot = 0; for (let i = 25; i < n - HZ; i++) { tot++; if (c[i + HZ].c > c[i].c) up++; }
+    const base = tot ? up / tot : 0.5, all = [], rules = Object.entries(VS).map(([k, r]) => {
+      const L = []; let last = -99;
+      for (let i = 25; i < n; i++) { if (F.at[i] == null) continue; const d = r.f(F, i); if (!d || i - last < 3) continue; last = i; L.push({ k, i, t: c[i].t, d, rv: F.rv[i], p: c[i].c }); }
+      const dn = L.filter(s => s.i < n - HZ), hit = dn.filter(s => s.d * (c[s.i + HZ].c - s.p) > 0).length, exp = dn.length ? dn.reduce((a, s) => a + (s.d > 0 ? base : 1 - base), 0) / dn.length : null;
+      all.push(...L); return { k, n: r.n, x: r.x, cnt: dn.length, hit: dn.length ? hit / dn.length : null, base: exp, last: L.at(-1) || null, now: L.at(-1) && L.at(-1).i >= n - 2 ? L.at(-1) : null };
+    });
+    const w = (k) => { let b = 0, s = 0; for (let i = n - k; i < n; i++) { const x = c[i], r = x.h - x.l, u = r > 0 ? (x.c - x.l) / r : 0.5; b += x.v * u; s += x.v * (1 - u); } return b / (b + s || 1); };
+    return { F, n, rules, all: all.sort((a, b) => a.i - b.i), base, buy20: w(20), rv: F.rv[n - 1], obvUp: F.obv[n - 1] > F.obv[n - 21], pxUp: c[n - 1].c > c[n - 21].c };
+  }
+  function profile(sets, bins = 32) { // sets: arrays of candles from several exchanges
+    let lo = Infinity, hi = -Infinity; for (const c of sets) for (const x of c) { lo = Math.min(lo, x.l); hi = Math.max(hi, x.h); }
+    if (!(hi > lo)) return null;
+    const st = (hi - lo) / bins, up = Array(bins).fill(0), dn = Array(bins).fill(0);
+    for (const c of sets) for (const x of c) { const a = Math.max(0, Math.floor((x.l - lo) / st)), b = Math.min(bins - 1, Math.floor((x.h - lo) / st)), v = x.v * (x.h + x.l + x.c) / 3 / (b - a + 1); for (let k = a; k <= b; k++) (x.c >= x.o ? up : dn)[k] += v; }
+    const tot = up.map((v, i) => v + dn[i]), sum = tot.reduce((a, b) => a + b, 0); let p = tot.indexOf(Math.max(...tot)), a = p, b = p, acc = tot[p]; const poc = p;
+    while (acc < 0.7 * sum && (a > 0 || b < bins - 1)) { if (b >= bins - 1 || (a > 0 && tot[a - 1] > tot[b + 1])) acc += tot[--a]; else acc += tot[++b]; }
+    return { lo, st, bins, up, dn, tot, sum, max: tot[poc], poc, a, b };
+  }
+  // A sudden move: in the last 1, 3 or 5 minutes both the volume and the price change are far above those of the hour before. c: 1-minute candles, the last one still open.
+  const BLV = { hi: { v: 2.5, k: 3.5, min: 0.0025 }, mid: { v: 3.5, k: 4.5, min: 0.004 }, lo: { v: 5, k: 6, min: 0.007 } };
+  const lvl = (lv, ms = 1) => { const L = BLV[lv] || BLV.mid; return { ...L, min: L.min * ms }; };
+  function burst(c, lv = 'mid', ms) {
+    const L = lvl(lv, ms), M = 6e4; if (!c || c.length < 30) return null;
+    const m = new Map(c.map(x => [Math.floor(x.t / M), x])), e = Math.floor(c.at(-1).t / M), G = []; let last = null;
+    for (let i = e - 65; i <= e; i++) { const x = m.get(i); if (x) last = x.c; if (last != null) G.push({ m: i, c: last, v: x ? x.v : 0 }); }
+    const n = G.length; if (n < 30) return null;
+    const B = G.slice(0, n - 5); let vs = 0, rs = 0; for (let i = 0; i < B.length; i++) { vs += B[i].v; if (i) rs += Math.log(B[i].c / B[i - 1].c) ** 2; }
+    const av = vs / B.length, sd = Math.sqrt(rs / (B.length - 1)); 
+    const W = [1, 3, 5].map(w => { const a = G[n - 1 - w], mv = G[n - 1].c / a.c - 1, rv = G.slice(n - w).reduce((s, x) => s + x.v, 0) / (av * w || Infinity), z = Math.abs(mv) / (Math.max(sd, 5e-5) * Math.sqrt(w)); return { w, mv, rv, z, from: a.c, t0: a.m * M, hit: rv >= L.v && z >= L.k && Math.abs(mv) >= L.min }; });
+    const hit = W.filter(x => x.hit).sort((a, b) => Math.abs(b.mv) - Math.abs(a.mv))[0] || null;
+    return { W, hit, px: G[n - 1].c, t: c.at(-1).t, rv: Math.max(...W.map(x => x.rv)), mv: W[2].mv, G };
+  }
+  // Anything unusual on 1-minute candles (up to about 5 hours): volume with price, volume alone, a price jump up to an hour long, or one big candle.
+  function odd(c, lv = 'mid', ms) { // ms scales the smallest move that counts (currencies move less than coins)
+    const L = lvl(lv, ms), b = burst(c, lv, ms); if (!b) return null;
+    const M = 6e4, m = new Map(c.map(x => [Math.floor(x.t / M), x])), e = Math.floor(c.at(-1).t / M), s0 = Math.floor(c[0].t / M), H = []; let last = null;
+    for (let i = Math.max(s0, e - 339); i <= e; i++) { const x = m.get(i); if (x) last = x.c; if (last != null) H.push(x ? { m: i, o: x.o, h: x.h, l: x.l, c: x.c, v: x.v } : { m: i, o: last, h: last, l: last, c: last, v: 0 }); }
+    const n = H.length, R = [], sdOf = k => { let q = 0, r = 0; for (let i = Math.max(1, n - k - 240); i < n - k; i++) { q += Math.log(H[i].c / H[i - 1].c) ** 2; r++; } return r >= 40 ? Math.max(Math.sqrt(q / r), 5e-5) : null; };
+    if (b.hit) R.push({ k: 'both', w: b.hit.w, mv: b.hit.mv, x: b.hit.rv, from: b.hit.from });
+    else if (n >= 100) { // volume alone: well above every other 5 minutes of the last hours, with at least a small price reaction
+      const w = b.W[2]; let mx = 0, q = 0; for (let i = 0; i < n - 5; i++) { q += H[i].v - (i >= 5 ? H[i - 5].v : 0); mx = Math.max(mx, q); } q = 0; for (let i = n - 5; i < n; i++) q += H[i].v;
+      if (w.rv >= 2 * L.v && q >= 1.6 * mx && Math.abs(w.mv) >= 0.3 * L.min) R.push({ k: 'vol', w: 5, mv: w.mv, x: w.rv, from: w.from });
+    }
+    for (const [w, f] of [[5, 1.75], [15, 2.25], [60, 3.5]]) { if (n < w + 45) continue; const a = H[n - 1 - w].c, mv = H[n - 1].c / a - 1, sd = sdOf(w); if (sd && Math.abs(mv) >= f * L.min && Math.abs(mv) / (sd * Math.sqrt(w)) >= L.k * (w === 60 ? 0.8 : 1)) R.push({ k: 'jump', w, mv, x: Math.abs(mv) / (sd * Math.sqrt(w)), from: a }); }
+    for (const [w, f, k] of [[5, 1.5, 12], [15, 2, 10], [60, 3, 4]]) {
+      const K = []; for (const x of H) { const t = Math.floor(x.m / w), q = K.at(-1); if (q && q.t === t) { q.h = Math.max(q.h, x.h); q.l = Math.min(q.l, x.l); q.c = x.c; } else K.push({ t, o: x.o, h: x.h, l: x.l, c: x.c }); }
+      K.shift(); const z = K.pop(); if (!z || K.length < k) continue; const av = K.slice(-24).reduce((s, x) => s + Math.abs(x.c - x.o), 0) / Math.min(24, K.length), bd = Math.abs(z.c - z.o), mv = z.c / z.o - 1;
+      if (av > 0 && bd >= (L.k - 0.5) * av && bd >= 0.6 * (z.h - z.l) && Math.abs(mv) >= f * L.min) R.push({ k: 'candle', w, mv, x: bd / av, from: z.o });
+    }
+    const main = R.slice().sort((p, q) => Math.abs(q.mv) - Math.abs(p.mv))[0] || null;
+    return { ...b, R, main, d: main ? (Math.abs(main.mv) < 0.0005 ? 0 : Math.sign(main.mv)) : 0, H };
+  }
+  function niceStep(x) { const m = 10 ** Math.floor(Math.log10(x)); return [1, 2, 2.5, 5, 10].map(k => k * m).reduce((p, q) => Math.abs(q - x) < Math.abs(p - x) ? q : p); }
+  // books: {name: {mid, b: [[price, qty]], a: [[price, qty]]}}. Prices are shifted to one common mid, so USDT and USD books line up.
+  function bookZones(books, ref, step, range) {
+    const Z = new Map(), put = (p, usd, s, ex) => { if (Math.abs(p / ref - 1) > range) return; const i = s === 'b' ? Math.floor(p / step) : Math.ceil(p / step) - 1, k = s + i; let z = Z.get(k); if (!z) Z.set(k, z = { k, s, lo: i * step, hi: (i + 1) * step, usd: 0, ex: {} }); z.usd += usd; z.ex[ex] = (z.ex[ex] || 0) + usd; };
+    for (const [n, B] of Object.entries(books)) { const f = ref / B.mid; for (const [p, q] of B.b) put(p * f, p * q, 'b', n); for (const [p, q] of B.a) put(p * f, p * q, 'a', n); }
+    const L = [...Z.values()]; for (const s of ['a', 'b']) { const v = L.filter(z => z.s === s).map(z => z.usd).sort((x, y) => x - y), md = v[v.length >> 1] || 0; const T = L.filter(z => z.s === s).sort((x, y) => y.usd - x.usd); T.forEach((z, i) => { z.x = md ? z.usd / md : 0; z.wall = i < 5 && z.x >= 2; }); }
+    return L.sort((x, y) => y.lo - x.lo);
+  }
+  function depth(books, r) { let b = 0, a = 0; for (const B of Object.values(books)) { for (const [p, q] of B.b) if (p >= B.mid * (1 - r)) b += p * q; for (const [p, q] of B.a) if (p <= B.mid * (1 + r)) a += p * q; } return { b, a, share: b + a ? b / (b + a) : null }; }
+  g.FLOW = { orderBlocks, volume, profile, niceStep, bookZones, depth, atrOf, VS, HZ, burst, odd, BLV };
+})(window);
+</script>
+<script>/* Volume profile engine: support and resistance from traded volume, and "is the volume high now?" for four windows. Pure functions, plus one canvas painter. */
+(function (g) {
+  const M5 = 3e5, H = 36e5, D = 864e5;
+  // Levels: the point of control, the edges of the value area and the other peaks of the profile. Above the price they are resistance, below it support.
+  function levels(c, px, bins = 72) {
+    const P = g.FLOW.profile([c], bins); if (!P || !(P.sum > 0)) return null;
+    const T = P.tot, n = P.bins, s = T.map((v, i) => { let a = 0, w = 0; for (const [k, q] of [[-2, 1], [-1, 2], [0, 3], [1, 2], [2, 1]]) if (T[i + k] != null) { a += T[i + k] * q; w += q; } return a / w; });
+    const mx = Math.max(...s), at = i => P.lo + (i + 0.5) * P.st, L = [], gap = 4;
+    const put = (i, k, p) => { const near = L.find(x => Math.abs(x.i - i) < gap); if (near) { if (!near.k.includes(k)) near.k.push(k); return; } L.push({ i, p, k: [k], w: s[i] / mx }); };
+    put(P.poc, 'poc', at(P.poc));
+    const pk = []; for (let i = 0; i < n; i++) {
+      if (s[i] < 0.3 * mx || s[i] < (s[i - 1] ?? 0) || s[i] <= (s[i + 1] ?? 0)) continue;
+      let a = s[i], b = s[i]; for (let j = i - 1; j >= 0 && s[j] <= s[i]; j--) a = Math.min(a, s[j]); for (let j = i + 1; j < n && s[j] <= s[i]; j++) b = Math.min(b, s[j]);
+      if (i < 2) a = 0; if (i > n - 3) b = 0; if (s[i] - Math.max(a, b) >= 0.08 * mx) pk.push(i); // a real peak has a dip on both sides
+    }
+    for (const i of pk.sort((x, y) => s[y] - s[x])) put(i, 'hvn', at(i));
+    put(P.b, 'vah', P.lo + (P.b + 1) * P.st); put(P.a, 'val', P.lo + P.a * P.st);
+    for (const l of L) l.str = l.k.includes('poc') || l.w >= 0.75 ? 3 : l.w >= 0.45 ? 2 : 1;
+    const res = L.filter(l => l.p > px).sort((x, y) => x.p - y.p).slice(0, 4), sup = L.filter(l => l.p <= px).sort((x, y) => y.p - x.p).slice(0, 4);
+    return { P, res, sup, poc: at(P.poc), vah: P.lo + (P.b + 1) * P.st, val: P.lo + P.a * P.st };
+  }
+  // The whole past: a volume profile of daily candles on a logarithmic price scale, joined with the highs and lows where price turned before.
+  function past(d, px, o = {}) {
+    if (!d || d.length < 120) return null; const ln = Math.log, N = o.bins || 140, G0 = o.g || 1; /* g narrows the distances for a series that moves little */ let lo = Infinity, hi = -Infinity, ath = d[0]; for (const x of d) { lo = Math.min(lo, x.l); hi = Math.max(hi, x.h); if (x.h > ath.h) ath = x; }
+    lo = ln(lo); hi = ln(hi); const st = (hi - lo) / N, T = Array(N).fill(0); if (!(st > 0)) return null;
+    for (const x of d) { const a = Math.max(0, Math.floor((ln(x.l) - lo) / st)), b = Math.min(N - 1, Math.floor((ln(x.h) - lo) / st)), v = x.v * (x.h + x.l + x.c) / 3 / (b - a + 1); for (let i = a; i <= b; i++) T[i] += v; }
+    const s = T.map((v, i) => { let a = 0, w = 0; for (const [k, q] of [[-2, 1], [-1, 2], [0, 3], [1, 2], [2, 1]]) if (T[i + k] != null) { a += T[i + k] * q; w += q; } return a / w; }), mx = Math.max(...s); if (!(mx > 0)) return null;
+    const sum = T.reduce((a, b) => a + b, 0), poc = s.indexOf(mx); let a = poc, b = poc, acc = T[poc]; while (acc < 0.7 * sum && (a > 0 || b < N - 1)) { if (b >= N - 1 || (a > 0 && T[a - 1] > T[b + 1])) acc += T[--a]; else acc += T[++b]; }
+    const C = []; for (let i = 0; i < N; i++) if (s[i] > 0.03 * mx && s[i] >= (s[i - 1] ?? 0) && s[i] > (s[i + 1] ?? 0)) C.push({ q: lo + (i + 0.5) * st, w: s[i] / mx, k: [i === poc ? 'poc' : 'hvn'], n: 0 });
+    // turning points: a high or low that no candle within 5 days on both sides goes beyond
+    const pv = []; for (let i = 5; i < d.length - 5; i++) { let H = true, L = true; for (let j = i - 5; j <= i + 5; j++) if (j !== i) { if (d[j].h > d[i].h) H = false; if (d[j].l < d[i].l) L = false; } if (H) pv.push(ln(d[i].h)); if (L) pv.push(ln(d[i].l)); }
+    pv.sort((x, y) => x - y); const G = []; for (const q of pv) { const g = G.at(-1); if (g && q - g[0] <= 0.018 * G0) g.push(q); else G.push([q]); }
+    for (const g of G) { const m = g.reduce((x, y) => x + y, 0) / g.length, z = C.filter(c => !c.n && Math.abs(c.q - m) < 0.012 * G0).sort((x, y) => Math.abs(x.q - m) - Math.abs(y.q - m))[0]; if (z) { z.n = g.length; if (g.length > 1) z.q = m; } else if (g.length > 1) C.push({ q: m, w: s[Math.max(0, Math.min(N - 1, Math.floor((m - lo) / st)))] / mx, k: ['turn'], n: g.length }); }
+    const top = C.filter(c => Math.abs(c.q - ln(ath.h)) < 0.02 * G0); for (const c of top) C.splice(C.indexOf(c), 1); C.push({ q: ln(ath.h), w: 0.1, k: ['ath'], n: 1 + top.reduce((x, c) => x + c.n, 0) });
+    for (const c of C) { c.p = Math.exp(c.q); c.s = c.w * (c.k[0] === 'turn' ? 0.5 : 1) + Math.min(5, c.n) * 0.16 + (c.k[0] === 'ath' ? 9 : c.k[0] === 'poc' ? 1 : 0); c.str = c.k[0] === 'poc' || c.k[0] === 'ath' || c.s >= 1.3 ? 3 : c.s >= 0.7 ? 2 : 1; }
+    const pick = (A, m) => { const R = []; for (const c of A.sort((x, y) => y.s - x.s)) if (R.length < m && R.every(z => Math.abs(z.q - c.q) >= 0.032 * G0)) R.push(c); return R.sort((x, y) => Math.abs(x.p - px) - Math.abs(y.p - px)); };
+    return { P: { lo, st, bins: N, tot: T, poc, a, b }, log: true, res: pick(C.filter(c => c.p > px), 12), sup: pick(C.filter(c => c.p <= px), 6), ath: ath.h, from: d[0].t };
+  }
+  // The last two weeks on hourly candles: prices where it turned at least twice or once with a large move (3 ATR) on both sides, and the high-volume prices of these days.
+  function recent(h, px) {
+    const c = h.slice(-336), n = c.length; if (n < 100) return null; const pv = [], K = 4, big = new Set(), A = 3 * (g.FLOW.atrOf(c).at(-1) || Infinity);
+    // how far price went away on both sides before it came back beyond the point
+    const far = (i, s) => { const p = s > 0 ? c[i].h : c[i].l, go = q => { let m = 0; for (let j = i + q; j >= 0 && j < n; j += q) { if (s * ((s > 0 ? c[j].h : c[j].l) - p) > 0) return m; m = Math.max(m, s * (p - (s > 0 ? c[j].l : c[j].h))); } return m; }; return Math.min(go(-1), go(1)) >= A; };
+    for (let i = K; i < n - K; i++) { let U = true, L = true; for (let j = i - K; j <= i + K; j++) if (j !== i) { if (c[j].h > c[i].h) U = false; if (c[j].l < c[i].l) L = false; } if (U) { pv.push(c[i].h); if (far(i, 1)) big.add(c[i].h); } if (L) { pv.push(c[i].l); if (far(i, -1)) big.add(c[i].l); } }
+    pv.sort((a, b) => a - b); const G = []; for (const p of pv) { const g = G.at(-1); if (g && p / g[0] - 1 <= 0.005) g.push(p); else G.push([p]); }
+    const C = G.filter(g => g.length > 1 || big.has(g[0])).map(g => ({ p: g.reduce((a, b) => a + b, 0) / g.length, n: g.length, k: ['turn'], w: Math.min(1, g.length / 5) })), V = levels(c, px);
+    if (V) for (const l of [...V.res, ...V.sup]) { const z = C.find(x => Math.abs(x.p / l.p - 1) < 0.004); if (z) { z.k = l.k; z.w = Math.max(z.w, l.w); z.v = l.str; } else if (l.str > 1) C.push({ p: l.p, n: 0, k: l.k, w: l.w, v: l.str }); }
+    const hi = Math.max(...c.map(x => x.h)), lo = Math.min(...c.map(x => x.l)); for (const p of [hi, lo]) if (!C.some(x => Math.abs(x.p / p - 1) < 0.004)) C.push({ p, n: 1, k: ['turn'], w: 0.4 });
+    for (const x of C) { x.str = x.n >= 4 || (x.n >= 2 && x.v >= 2) || x.v === 3 ? 3 : 2; x.s = x.n * 0.2 + x.w; x.r = '10d'; }
+    const R = []; for (const x of C.sort((a, b) => b.s - a.s)) if (R.every(z => Math.abs(z.p / x.p - 1) >= 0.006)) R.push(x); const by = (a, b) => Math.abs(a.p - px) - Math.abs(b.p - px);
+    return { res: R.filter(x => x.p > px).sort(by).slice(0, 8), sup: R.filter(x => x.p <= px).sort(by).slice(0, 8) };
+  }
+  /* Is a break real? Hourly closes against levels fixed beforehand (long ones at the start of the day, recent ones every 4 hours), so later candles can't change an old verdict.
+     A break: the first close beyond the level (0.15 ATR) after most of the last 8 hours on the other side.
+     fake: an hourly close back on the old side. ok: at least 4 closes held, now 1 ATR or more away, and volume of 1.5 times usual on the break or 1.2 on average since. */
+  const BK = { need: 4, far: 1, v1: 1.5, v4: 1.2, max: 24 };
+  function breaks(h, d, o = {}) {
+    const at = g.FLOW.atrOf(h), out = [], n = h.length, from = Math.max(o.skip ?? 720, 25), rec = []; let day = from < n ? Math.floor(h[from].t / D) : 0, Lv = []; // starts with the first whole day
+    const usual = i => { const m = []; for (let j = i - 24; j >= 0 && m.length < 14; j -= 24) m.push(h[j].v); let s = 0; for (let j = Math.max(0, i - 24); j < i; j++) s += h[j].v / 24; return Math.max(med(m), s) || Infinity; };
+    let slot = Math.floor(h[from]?.t / (4 * H)), Lb = [];
+    for (let i = from; i < n; i++) {
+      const D0 = Math.floor(h[i].t / D), S0 = Math.floor(h[i].t / (4 * H)), px = h[i - 1].c, add = (T, A, r) => { if (A) for (const l of [...A.res, ...A.sup]) if (l.str > 1 && T.every(z => Math.abs(z.p / l.p - 1) > 0.006)) T.push({ p: l.p, k: l.k, n: l.n, str: l.str, r }); };
+      if (D0 !== day) { day = D0; Lb = []; add(Lb, past(d.filter(x => x.t + D <= h[i].t), px), 'all'); add(Lb, levels(h.slice(Math.max(0, i - 720), i), px), '30d'); Lv = Lb; slot = -1; }
+      if (Lb.length && S0 !== slot) { slot = S0; Lv = []; add(Lv, recent(h.slice(Math.max(0, i - 336), i), px), '10d'); for (const l of Lb) { const z = Lv.find(z => Math.abs(z.p / l.p - 1) <= 0.006); if (z) z.str = 3; else Lv.push(l); } } // the recent levels are renewed every 4 hours
+      const a = at[i - 1]; for (const l of Lv) for (const s of [1, -1]) {
+        const b = 0.15 * a; if (!(s * (h[i].c - l.p) > b && s * (h[i - 1].c - l.p) <= b)) continue; let ok = 0; for (let j = i - 1; j >= i - 8; j--) if (s * (h[j].c - l.p) <= b) ok++; const again = rec.some(x => x.s === s && Math.abs(x.l.p / l.p - 1) < 0.006 && i - x.i < 48 && h.slice(x.i + 1, i).some(q => s * (q.c - x.l.p) < -0.15 * x.a)); if (ok < 6 && !again) continue; // a new try right after a fake one counts too
+        // the same level again only after the last attempt closed back
+        if (rec.some(x => x.s === s && Math.abs(x.l.p / l.p - 1) < 0.006 && i - x.i < 24 && !h.slice(x.i + 1, i).some(q => s * (q.c - x.l.p) < -0.15 * x.a))) continue; const x = { i, s, l, a, t: h[i].t, u: usual(i) }; rec.push(x);
+      }
+    }
+    for (const x of rec) {
+      const b = 0.15 * x.a, L = x.l.p, d0 = y => x.s * (y - L); let st = 'wait', v = 0, held = 0, ret = false, te = null, far = 0; const vx = h[x.i].v / x.u;
+      for (let j = x.i; j < n && j <= x.i + BK.max; j++) {
+        if (d0(h[j].c) < -b) { st = st === 'ok' ? 'lost' : 'fake'; te = h[j].t + H; x.j = j; break; }
+        if (st === 'ok') continue; if (j > x.i) { held = d0(h[j].c) > 0 ? held + 1 : 0; x.top = Math.max(x.top || 0, held); if (d0(x.s > 0 ? h[j].l : h[j].h) <= 0.3 * x.a) ret = true; } v += h[j].v; far = d0(h[j].c) / x.a; x.vm = v / (j - x.i + 1) / x.u;
+        if (held >= BK.need && far >= BK.far && (vx >= BK.v1 || x.vm >= BK.v4)) { st = 'ok'; te = h[j].t + H; x.j = x.o = j; }
+      }
+      if (st === 'wait' && n - 1 - x.i >= BK.max) { st = 'weak'; te = h[x.i + BK.max].t + H; }
+      // Role change (resistance to support, or the reverse), followed for three days: first 1 ATR away, then back to within 0.3 ATR of the level; an hourly close 1 ATR away again means it held, a close through it means it failed. Settled: 8 more hourly closes at 0.5 ATR or more after a held test.
+      const fl = { st: 'away', n: 0, t: null, k: null }; { let ph = 0, run = 0; for (let j = x.i; j < n && j <= x.i + 72; j++) {
+        const f = d0(h[j].c) / x.a, near = d0(x.s > 0 ? h[j].l : h[j].h) / x.a <= 0.3; if (f < -0.15) { fl.st = ph === 2 ? 'fail' : fl.n ? 'broke' : 'back'; fl.t = h[j].t + H; break; }
+        if (ph === 0) { if (f >= 1) { ph = 1; fl.st = 'far'; } } else if (ph === 1 && near) { ph = 2; fl.st = 'test'; fl.t = h[j].t; }
+        if (ph === 2 && f >= 1) { ph = 1; fl.n++; fl.st = 'held'; fl.t = h[j].t + H; fl.k ??= j; run = 0; } else if (fl.n) { run = f >= 0.5 ? run + 1 : 0; if (run >= 8 && ph === 1) { if (fl.st !== 'set') fl.t = h[j].t + H; fl.st = 'set'; fl.s ??= j; } }
+      } }
+      const stay = k => { if (k == null || k + 24 >= n) return null; for (let j = k + 1; j <= k + 24; j++) if (d0(h[j].c) < -b) return 0; return 1; }; // did the level stay broken for the next 24 hours?
+      out.push({ id: `${x.s}.${x.t}.${L.toPrecision(3)}`, s: x.s, p: L, k: x.l.k, n: x.l.n, str: x.l.str, r: x.l.r, t: x.t + H, st, te, vx, vm: x.vm, held: st === 'ok' || st === 'lost' ? Math.max(held, BK.need) : held, far, ret, a: x.a, s0: stay(x.i), s1: stay(x.o), fl: { st: fl.st, n: fl.n, t: fl.t }, s2: stay(fl.k), s4: stay(fl.s), s3: fl.n ? 1 : fl.st === 'fail' ? 0 : null });
+    }
+    return out;
+  }
+  /* Bitcoin dominance: daily values without volume, so "volume" is the number of days spent at each percentage. */
+  const DOM = { need: 3, far: 0.4, b: 0.12, max: 15, o: { g: 0.4, bins: 110 } };
+  const domCandles = p => p.map(([d, v], i) => { const o = i ? p[i - 1][1] : v; return { t: d * D, o, h: Math.max(o, v), l: Math.min(o, v), c: v, v: 1 / v }; });
+  // A break is a daily close beyond a level that existed the day before; three closes in a row and 0.4 points confirm it, a close back makes it fake.
+  function domBreaks(c, last = 60) {
+    const n = c.length, out = []; for (let i = Math.max(200, n - last); i < n; i++) {
+      const A = past(c.slice(0, i), c[i - 1].c, DOM.o); if (!A) continue;
+      for (const l of [...A.res, ...A.sup]) if (l.str > 1) for (const s of [1, -1]) {
+        const f = k => s * (c[k].c - l.p); if (!(f(i) > DOM.b && f(i - 1) <= DOM.b)) continue; let ok = 0; for (let j = i - 1; j >= i - 6; j--) if (f(j) <= DOM.b) ok++; if (ok < 5) continue;
+        if (out.some(x => x.s === s && Math.abs(x.p - l.p) < 0.5 && i - x.i < 10)) continue;
+        let st = 'wait', te = null, held = 1, far = 0, o = null; for (let j = i; j < n && j <= i + DOM.max; j++) { if (f(j) < -DOM.b) { st = st === 'ok' ? 'lost' : 'fake'; te = c[j].t; break; } if (st === 'ok') continue; if (j > i) held = f(j) > 0 ? held + 1 : 0; far = f(j); if (held >= DOM.need && far >= DOM.far) { st = 'ok'; te = c[j].t; o = j; } } if (st === 'wait' && n - 1 - i >= DOM.max) st = 'weak';
+        const stay = k => { if (k == null || k + 10 >= n) return null; for (let j = k + 1; j <= k + 10; j++) if (f(j) < -DOM.b) return 0; return 1; };
+        out.push({ i, s, p: l.p, k: l.k, n: l.n, t: c[i].t, st, te, held: st === 'ok' || st === 'lost' ? Math.max(held, DOM.need) : held, far, s0: stay(i), s1: stay(o) });
+      }
+    } return out;
+  }
+  // The same dominance on weekly candles (Monday to Sunday, UTC); done = the week is over.
+  function domWeeks(c, now) {
+    const out = []; for (const x of c) { const w = Math.floor((x.t / D + 3) / 7) * 7 - 3, z = out.at(-1); if (z && z.w === w) { z.h = Math.max(z.h, x.c); z.l = Math.min(z.l, x.c); z.c = x.c; z.n++; } else out.push({ w, t: w * D, o: x.o, h: Math.max(x.o, x.c), l: Math.min(x.o, x.c), c: x.c, n: 1 }); }
+    for (const z of out) { z.v = z.n / z.c; z.done = now >= (z.w + 7) * D; } return out;
+  }
+  // A weekly break: a weekly close beyond a level that existed the week before. A second weekly close beyond it confirms, a weekly close back makes it fake.
+  function domWeekBreaks(c, last = 26) {
+    const n = c.length, out = []; for (let i = Math.max(121, n - last); i < n; i++) {
+      const A = past(c.slice(0, i), c[i - 1].c, DOM.o); if (!A) continue;
+      for (const l of [...A.res, ...A.sup]) if (l.str > 1) for (const s of [1, -1]) {
+        const f = k => s * (c[k].c - l.p); if (!(f(i) > DOM.b && f(i - 1) <= DOM.b) || out.some(x => x.s === s && Math.abs(x.p - l.p) < 0.5 && i - x.i < 4)) continue;
+        let st = 'wait', held = 1; for (let j = i + 1; j < n && j <= i + 8; j++) { if (f(j) < -DOM.b) { st = st === 'ok' ? 'lost' : 'fake'; break; } if (st !== 'ok') { held = f(j) > DOM.b ? held + 1 : 0; if (held >= 2) st = 'ok'; } } if (st === 'wait' && n - 1 - i >= 8) st = 'weak';
+        const stay = k => { if (k + 4 >= n) return null; for (let j = k + 1; j <= k + 4; j++) if (f(j) < -DOM.b) return 0; return 1; };
+        out.push({ i, s, p: l.p, k: l.k, n: l.n, t: c[i].t + 6 * D, st, held, far: f(n - 1), s0: stay(i), s1: i + 1 < n && f(i + 1) > DOM.b ? stay(i + 1) : null });
+      }
+    } return out;
+  }
+  const WIN = [{ k: 'm5', ms: M5 }, { k: 'm15', ms: 3 * M5 }, { k: 'h1', ms: H }, { k: 'd1', ms: D }];
+  const TH = { lo: { m5: 9, m15: 6, h1: 4, d1: 2.2 }, mid: { m5: 6, m15: 4, h1: 2.8, d1: 1.7 }, hi: { m5: 4, m15: 2.8, h1: 2, d1: 1.4 } };
+  const med = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; };
+  // c5: 5-minute candles of at least the last day, h1: hourly candles of the last weeks; both may still have an open last candle.
+  // Short windows are compared with the larger of: the average of the last day, and the usual volume of this hour of the day. The day is compared with the median day.
+  function volume(c5, h1, now) {
+    if (!c5?.length || !h1?.length) return null;
+    const sum = (a, f, t) => { let s = 0; for (const x of a) if (x.t >= f && x.t < t) s += x.v; return s; }, e = Math.floor(now / M5) * M5 + M5, last = c5.at(-1); if (now - last.t > 15 * 6e4) return null;
+    const day = sum(c5, e - D, e), hr = new Date(now).getUTCHours(), same = h1.filter(x => x.t < now - 20 * H && x.t > now - 21 * D && new Date(x.t).getUTCHours() === hr).map(x => x.v);
+    const days = []; for (let i = 1; i <= 20; i++) { const t = e - i * D; if (h1[0].t <= t - D) days.push(sum(h1, t - D, t)); }
+    const px = last.c, from = ms => { let r = null; for (const x of c5) { if (x.t > e - ms - 1) { r ??= x.o; break; } r = x.c; } return r ?? px; }, W = {};
+    for (const { k, ms } of WIN) {
+      let v, b; if (k === 'd1') { v = day; b = days.length >= 5 ? med(days) : 0; }
+      else { const old = sum(c5, e - D - ms, e - ms); b = Math.max(old / D, same.length >= 5 ? med(same) / H : 0) * ms; v = sum(c5, e - ms, e); if (k === 'm5') v = Math.max(v, sum(c5, e - 2 * M5, e - M5)); }
+      const f = from(k === 'm5' ? 2 * M5 : ms); W[k] = { k, v, x: b > 0 ? v / b : null, usd: v * px, mv: px / f - 1, from: f };
+    }
+    return { W, px, t: last.t };
+  }
+  // A sudden move: price has left the range of the three hours before, and the last half hour alone is at least as large as that whole range.
+  function jump(c, k = 1) {
+    const n = c.length; if (n < 43 || c[n - 1].t - c[n - 43].t > 44 * M5) return null; const px = c[n - 1].c; let hi = -Infinity, lo = Infinity, H = -Infinity, L = Infinity;
+    for (let i = n - 42; i < n; i++) if (i < n - 6) { hi = Math.max(hi, c[i].h); lo = Math.min(lo, c[i].l); } else { H = Math.max(H, c[i].h); L = Math.min(L, c[i].l); }
+    const R = (hi - lo) / px, u = px / L - 1, d = 1 - px / H, need = Math.max(0.005 * k, R); if (px > hi * (1 + 0.0025 * k) && u >= need) return { d: 1, m: u, from: L, px, hi, lo }; if (px < lo * (1 - 0.0025 * k) && d >= need) return { d: -1, m: d, from: H, px, hi, lo }; return null;
+  }
+  // One alarm when a window becomes high; again only if it grows by half, or after it has calmed down. st is kept between calls.
+  function alarm(V, lv, st, now) {
+    const T = TH[lv] || TH.mid, hit = []; let on = false;
+    for (const { k, ms } of WIN) {
+      const x = V.W[k].x, q = st[k]; if (x == null) continue; V.W[k].hot = x >= T[k];
+      if (x >= T[k]) { if (!q || x >= q.x * 1.5) { hit.push(k); st[k] = { x, t: now }; } else q.t = now; }
+      else if (q && x < T[k] * 0.7 && now - q.t > Math.min(4 * H, Math.max(ms, 30 * 6e4))) delete st[k];
+    }
+    if (!hit.length) return null;
+    // the three short windows usually rise together: within 30 minutes only the day, or a much larger rise, speaks again
+    if (hit.includes('d1')) on = true; const sh = hit.filter(k => k !== 'd1'); if (sh.length) { const r = Math.max(...sh.map(k => V.W[k].x / T[k])); if (!st.s || now - st.s.t > 30 * 6e4 || r >= st.s.r * 1.5) { st.s = { t: now, r }; on = true; } }
+    return on ? WIN.map(w => w.k).filter(k => V.W[k].hot) : null;
+  }
+  // Candles with the profile at the right edge and the levels across. o: { L, C: colours, fmt, big, tag: level names, hover }
+  function paint(cv, c, o) {
+    const W = cv.width, Hh = cv.height, k = o.k || 1, x = cv.getContext('2d'), { L, C, fmt } = o, P = L.P, F = s => `${s * k}px Vazirmatn, Tahoma, sans-serif`; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, W, Hh);
+    const top = (o.top || 8) * k, bot = 20 * k, Rm = 124 * k, vh = o.line || o.flat ? 0 : 0.15 * Hh, pw = W - Rm, H1 = Hh - bot - vh - top - 8 * k; let lo = P.lo, hi = P.lo + P.st * P.bins; const fy = L.log ? Math.log : v => v, pad = (hi - lo) * 0.02; lo -= pad; hi += pad;
+    const Y0 = q => top + (hi - q) / (hi - lo) * H1, Y = p => Y0(fy(p)), n = c.length, bw = (pw - 6 * k) / n, X = i => 4 * k + (i + 0.5) * bw;
+    const mv = Math.max(...P.tot), prw = pw * 0.3; for (let i = 0; i < P.bins; i++) { const a = Y0(P.lo + (i + 1) * P.st), h = Math.max(1, Y0(P.lo + i * P.st) - a - 1), w = P.tot[i] / mv * prw, inV = i >= P.a && i <= P.b; x.globalAlpha = i === P.poc ? 0.75 : inV ? 0.36 : 0.18; x.fillStyle = C.mut; x.fillRect(pw - w, a, w, h); } x.globalAlpha = 1;
+    if (o.line) { x.strokeStyle = C.ink; x.lineWidth = 1.8 * k; x.lineJoin = 'round'; x.beginPath(); c.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](X(i), Y(q.c))); x.stroke(); }
+    const V = Math.max(...c.map(q => q.v)) || 1; if (!o.line) for (let i = 0; i < n; i++) { const q = c[i], u = q.c >= q.o; x.fillStyle = x.strokeStyle = u ? C.up : C.dn; const w = Math.max(1, bw * 0.7); x.globalAlpha = 0.5; const h = q.v / V * vh; x.fillRect(X(i) - w / 2, Hh - bot - h, w, h); x.globalAlpha = 1; x.fillRect(X(i) - Math.max(1, k * 0.6) / 2, Y(q.h), Math.max(1, k * 0.6), Math.max(1, Y(q.l) - Y(q.h))); const a = Y(Math.max(q.o, q.c)); x.fillRect(X(i) - w / 2, a, w, Math.max(1, Y(Math.min(q.o, q.c)) - a)); }
+    for (const m of o.marks || []) { let i = -1; for (let j = 0; j < n && c[j].t <= m.t; j++) i = j; if (i < 0) continue; const q = c[i], y = m.s > 0 ? Y(q.h) - 11 * k : Y(q.l) + 11 * k, R = 7.5 * k; x.beginPath(); x.arc(X(i), y, R, 0, 7); x.fillStyle = m.ok ? C.up : m.bad ? C.dn : C.mut; x.fill(); x.fillStyle = C.bg; x.font = '700 ' + F(10.5); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m.ok ? '✓' : m.bad ? '✕' : '?', X(i), y + 0.5 * k); }
+    const px = o.px ?? c.at(-1).c, lab = [];
+    for (const [A, col] of [[L.res, C.dn], [L.sup, C.up]]) for (const l of A) { const y = Y(l.p); x.strokeStyle = col; x.lineWidth = [1, 1, 1.8, 2.8][l.str] * k; x.globalAlpha = [0, 0.6, 0.85, 1][l.str]; x.setLineDash(l.str === 3 ? [] : [7 * k, 5 * k]); x.beginPath(); x.moveTo(0, y); x.lineTo(pw + 4 * k, y); x.stroke(); x.globalAlpha = 1; lab.push({ y, y0: y, col, t: fmt(l.p), s: o.tag(l), b: l.str === 3 }); } x.setLineDash([]);
+    lab.push({ y: Y(px), col: C.ink, t: fmt(px), s: '', now: true, b: true }); x.strokeStyle = C.ink; x.lineWidth = k; x.setLineDash([2 * k, 3 * k]); x.beginPath(); x.moveTo(0, Y(px)); x.lineTo(pw, Y(px)); x.stroke(); x.setLineDash([]);
+    lab.sort((a, b) => a.y - b.y); const mh = 17 * k; for (let r = 0; r < 60; r++) { let mvd = false; for (let i = 1; i < lab.length; i++) { const d = mh - (lab[i].y - lab[i - 1].y); if (d > 0.1) { lab[i - 1].y -= d / 2; lab[i].y += d / 2; mvd = true; } } for (const l of lab) l.y = Math.max(top, Math.min(Hh - bot - 4 * k, l.y)); if (!mvd) break; }
+    x.textBaseline = 'middle'; x.direction = 'ltr'; x.textAlign = 'left'; for (const l of lab) { if (l.y0 != null) { x.strokeStyle = l.col; x.lineWidth = k; x.globalAlpha = 0.7; x.beginPath(); x.moveTo(pw + 1 * k, l.y0); x.lineTo(pw + 15 * k, l.y); x.stroke(); x.globalAlpha = 1; } x.font = (l.b ? '700 ' : '') + F(12.5); if (l.now) { const w = x.measureText(l.t).width + 10 * k; x.fillStyle = C.ink; x.fillRect(pw + 13 * k, l.y - 8.5 * k, w, mh); x.fillStyle = C.bg; } else x.fillStyle = l.col; x.fillText(l.t, pw + 18 * k, l.y); const w = x.measureText(l.t).width; if (l.s) { x.font = F(11); x.fillStyle = C.mut; x.fillText(l.s, pw + 23 * k + w, l.y); } }
+    x.font = F(11); x.fillStyle = C.mut; const ds = c.at(-1).t - c[0].t > 2 * D; for (const [i, al] of [[0, 'left'], [n >> 1, 'center'], [n - 1, 'right']]) { x.textAlign = al; x.fillText(new Date(c[i].t).toLocaleString('en-GB', c.at(-1).t - c[0].t > 200 * D ? { month: 'short', year: 'numeric' } : ds ? { day: '2-digit', month: 'short' } : { hour: '2-digit', minute: '2-digit' }), al === 'left' ? 4 * k : al === 'right' ? pw : X(i), Hh - bot / 2 + k); }
+    return { at: q => Math.max(0, Math.min(n - 1, Math.floor((q * W - 4 * k) / bw))), inside: q => q * W < pw };
+  }
+  g.VPE = { recent, DOM, domCandles, domBreaks, domWeeks, domWeekBreaks, jump, past, breaks, BK, levels, volume, alarm, paint, WIN, TH };
+})(window);
+</script>
+<script>/* Altcoins priced in Bitcoin ("BTC pairs"). The ratio is the coin's dollar price divided by Bitcoin's dollar price at the same candle close,
+   so it works for every coin, also those without a real BTC market. Only closes are used: the true high and low of a ratio can't be known from two dollar charts.
+   Pure calculations only; the page code is in index.html (names starting with pb). */
+(function (g) {
+  const D = 864e5, avg = (v, n, e = v.length) => { let s = 0; for (let i = e - n; i < e; i++) s += v[i]; return s / n; };
+  function ratio(a, b, ms) { // a: the coin, b: Bitcoin, both in dollars
+    const M = new Map(b.map(x => [Math.round(x.t / ms), x.c])), out = [];
+    for (const x of a) { const q = M.get(Math.round(x.t / ms)); if (q > 0 && x.c > 0) out.push({ t: x.t, c: x.c / q, u: x.c, b: q }); }
+    return out;
+  }
+  function weeks(r) { // Monday to Sunday, UTC
+    const out = []; for (const x of r) { const w = Math.floor((x.t / D + 3) / 7), z = out.at(-1); if (z && z.w === w) Object.assign(z, { c: x.c, u: x.u, b: x.b }); else out.push({ ...x, w, t: (w * 7 - 3) * D }); } return out;
+  }
+  // 1 = stronger than Bitcoin: ratio above its 20 and 50 averages and the 20 rising. -1 = the reverse. 0 = mixed. e = number of candles to read.
+  function state(v, e = v.length) {
+    if (e < 55) return null; const p = v[e - 1], a = avg(v, 20, e), b = avg(v, 50, e), up = a > avg(v, 20, e - 5);
+    return { s: p > a && p > b && up ? 1 : p < a && p < b && !up ? -1 : 0, a, b, up };
+  }
+  const rsi = (v, n = 14) => { if (v.length < n + 2) return null; let u = 0, d = 0; for (let i = 1; i < v.length; i++) { const x = v[i] - v[i - 1], U = Math.max(x, 0), W = Math.max(-x, 0); if (i <= n) { u += U / n; d += W / n; } else { u = (u * (n - 1) + U) / n; d = (d * (n - 1) + W) / n; } } return u + d ? 100 * u / (u + d) : 50; };
+  // Turning points of the closes, grouped when they are closer than one usual move; n = how many times the ratio turned there
+  function levels(v, k = 4) {
+    const n = v.length; if (n < 40) return { res: [], sup: [], tol: 0 }; const p = v[n - 1], m = Math.min(60, n - 1); let q = 0; for (let i = n - m; i < n; i++) q += Math.abs(v[i] / v[i - 1] - 1) / m;
+    const tol = Math.max(0.004, q), P = []; for (let i = k; i < n - k; i++) { let h = true, l = true; for (let j = i - k; j <= i + k; j++) { if (v[j] > v[i]) h = false; if (v[j] < v[i]) l = false; } if (h !== l) P.push(v[i]); }
+    P.sort((x, y) => x - y); const G = []; for (const x of P) { const z = G.at(-1); if (z && x / z[0] - 1 <= 1.5 * tol) z.push(x); else G.push([x]); }
+    const L = G.map(z => ({ p: z.reduce((x, y) => x + y, 0) / z.length, n: z.length })), far = tol * 0.5;
+    const pick = A => { const a = A.slice(0, 6), s = a.filter(x => x.n > 1); return (s.length ? s : a).slice(0, 3); }; // levels that turned the ratio more than once come first
+    return { res: pick(L.filter(x => x.p > p * (1 + far))), sup: pick(L.filter(x => x.p < p * (1 - far)).reverse()), tol };
+  }
+  function read(r) {
+    const v = r.map(x => x.c), n = v.length, S = state(v); if (!S) return null; const p = v[n - 1], back = k => n > k ? p / v[n - 1 - k] - 1 : null, Y = v.slice(-365), hi = Math.max(...Y), lo = Math.min(...Y), W = v.slice(-61, -1), top = Math.max(...W), bot = Math.min(...W);
+    let since = 1; while (since < n - 55 && state(v, n - since)?.s === S.s) since++;
+    return { ...S, p, n, since, d1: back(1), d7: back(7), d30: back(30), d90: back(90), u: r[n - 1].u, u30: n > 30 ? r[n - 1].u / r[n - 31].u - 1 : null, b7: n > 7 ? r[n - 1].b / r[n - 8].b - 1 : null, b30: n > 30 ? r[n - 1].b / r[n - 31].b - 1 : null, hi, lo, pos: hi > lo ? (p - lo) / (hi - lo) : 0.5, rsi: rsi(v), brk: n > 61 ? p > top ? 1 : p < bot ? -1 : 0 : 0, L: levels(v) };
+  }
+  // How much of the list beat Bitcoin over a period: L = list of read()
+  const breadth = (L, k) => { const A = L.map(x => x[k]).filter(x => x != null); return A.length ? { n: A.filter(x => x > 0).length, of: A.length, med: A.slice().sort((x, y) => x - y)[A.length >> 1] } : null; };
+  g.PBX = { ratio, weeks, state, levels, read, breadth, rsi, avg };
+})(typeof window === 'undefined' ? globalThis : window);
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), root = document.documentElement, D1 = 864e5;
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('cwm_' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('cwm_' + k, JSON.stringify(v)); } catch {} } };
+const COINS = 'BTC Bitcoin,ETH Ethereum,SOL Solana,XRP XRP,BNB BNB,DOGE Dogecoin,ADA Cardano,HYPE Hyperliquid,LINK Chainlink,AVAX Avalanche,SUI Sui,XLM Stellar,BCH Bitcoin Cash,LTC Litecoin,HBAR Hedera,ZEC Zcash,DOT Polkadot,UNI Uniswap,AAVE Aave,NEAR NEAR,TAO Bittensor,ICP Internet Computer,ETC Ethereum Classic,APT Aptos,ONDO Ondo,ENA Ethena,POL Polygon,ARB Arbitrum,OP Optimism,ATOM Cosmos,ALGO Algorand,FIL Filecoin,VET VeChain,RENDER Render,FET Fetch.ai,INJ Injective,SEI Sei,TIA Celestia,JUP Jupiter,STX Stacks,IMX Immutable,GRT The Graph,LDO Lido,CRV Curve,SKY Sky,QNT Quant,XTZ Tezos,DASH Dash,WLD Worldcoin,PYTH Pyth,SHIB Shiba Inu,PEPE Pepe,BONK Bonk,WIF dogwifhat,PENGU Pudgy Penguins,TRUMP Official Trump,FLOKI Floki,SAND The Sandbox,MANA Decentraland,AXS Axie Infinity'.split(',').map(x => [x.split(' ')[0], x.slice(x.indexOf(' ') + 1)]), nm = s => { const n = COINS.find(x => x[0] === s)?.[1]; return n && n !== s ? s + ' · ' + n : s; };
+const TABS = [['c', 'نمودار'], ['f', 'جریان پول'], ['b', 'به بیت‌کوین'], ['m', 'بازار']], TF = { '15m': '۱۵ دقیقه', '1h': '۱ ساعت', '4h': '۴ ساعت', '1d': 'روزانه', '1w': 'هفتگی' }, FW = { h1: '۱ ساعت', h4: '۴ ساعت', d1: '۲۴ ساعت', d7: '۷ روز' }, PK = { d7: '۷ روز', d30: '۳۰ روز', d90: '۹۰ روز' };
+const st = { s: 'BTC', alt: 'ETH', tab: 'c', tf: '1h', fw: 'd1', pk: 'd30', T: {}, eur: 0, ...LS.get('st', {}), }; st.s = 'BTC'; st.T = {}; st.eur = 0; if (!TF[st.tf]) st.tf = '1h'; if (!FW[st.fw]) st.fw = 'd1'; if (!PK[st.pk]) st.pk = 'd30'; if (!TABS.some(x => x[0] === st.tab)) st.tab = 'c'; if (!COINS.some(x => x[0] === st.alt && st.alt !== 'BTC')) st.alt = 'ETH';
+const save = () => LS.set('st', { alt: st.alt, tab: st.tab, tf: st.tf, fw: st.fw, pk: st.pk });
+/* ---------- numbers ---------- */
+const N = (t, c = '') => `<bdi class="n ${c}">${t}</bdi>`, sg = v => v > 0 ? 'u' : v < 0 ? 'd' : '', P = (v, d = 1) => v == null || !isFinite(v) ? '–' : N((v >= 0 ? '+' : '') + (v * 100).toFixed(d) + '%', sg(v));
+const fx = p => p >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: p >= 1e4 ? 0 : 1 }) : p >= 1 ? p.toFixed(p >= 100 ? 2 : 3) : p.toPrecision(4).replace(/e-(\d+)$/, (m, e) => 'e-' + e), fp = p => '$' + (p < 1e-4 ? p.toFixed(10).replace(/0+$/, '') : fx(p));
+const usd = v => { const a = Math.abs(v); return '$' + (a >= 1e12 ? (a / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (a / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : (a / 1e3).toFixed(0) + 'K'); }, net = v => N((v < 0 ? '−' : '+') + usd(v), sg(v));
+const fb = p => p >= 1e-3 ? p.toFixed(5) + ' BTC' : (q => (q >= 1000 ? Math.round(q).toLocaleString('en-US') : String(+q.toPrecision(4))) + ' sat')(p * 1e8);
+/* ---------- data: Binance public market data, straight from the phone ---------- */
+const SPOT = 'https://data-api.binance.vision/api/v3/', FUT = 'https://fapi.binance.com/fapi/v1/', K = new Map(), fsym = s => (['SHIB', 'PEPE', 'BONK', 'FLOKI'].includes(s) ? '1000' : '') + s + 'USDT';
+async function J(u, ms = 12000) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(u, { signal: c.signal, credentials: 'omit' }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status }); return await r.json(); } finally { clearTimeout(t); } }
+function kl(s, i, n, fut, age = 25000) { const k = [s, i, n, fut ? 1 : 0].join(), h = K.get(k); if (h && Date.now() - h.t < age) return h.p; const p = J(`${fut ? FUT : SPOT}klines?symbol=${fut ? fsym(s) : s + 'USDT'}&interval=${i}&limit=${n}`).then(L => L.map(x => ({ t: x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5], q: +x[7], b: +x[10] }))); K.set(k, { t: Date.now(), p }); p.catch(() => K.delete(k)); return p; }
+async function ticks() {
+  const L = await J(SPOT + 'ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify([...COINS.map(x => x[0] + 'USDT'), 'EURUSDT']))); for (const x of L) { const s = x.symbol.slice(0, -4); if (s === 'EUR') st.eur = +x.lastPrice; else st.T[s] = { p: +x.lastPrice, ch: +x.priceChangePercent / 100, h: +x.highPrice, l: +x.lowPrice, q: +x.quoteVolume }; } head();
+}
+function head() { const x = st.T[st.s]; if (!x) return; $('px').textContent = fp(x.p); $('ch').innerHTML = P(x.ch, 2); $('eu').textContent = st.eur ? '€' + fx(x.p / st.eur) : ''; $('hl').innerHTML = `۲۴ ساعت: سقف ${N(fp(x.h))} · کف ${N(fp(x.l))}`; }
+/* ---------- drawing ---------- */
+const W = () => Math.max(300, $('v').clientWidth - 28), dt = (t, i) => new Date(t).toLocaleString('en-GB', ['15m', '1h', '4h'].includes(i) ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: 'short', year: 'numeric' });
+function spread(T, a, b) { T.sort((x, y) => x.y - y.y); for (let k = 0; k < 50; k++) for (let i = 1; i < T.length; i++) { const d = 16 - (T[i].y - T[i - 1].y); if (d > 0.1) { T[i - 1].y -= d / 2; T[i].y += d / 2; } } if (T.length) { const u = Math.max(0, a - T[0].y), v = Math.max(0, T.at(-1).y - b); T.forEach(x => { x.y += u - v; }); } return T; }
+let HV = null;
+function chart(id, c, o) { // o: line, f (price format), L (levels), av (averages), i (interval)
+  const w = W(), H = o.H || 300, R = 78, x1 = w - R, y0 = 10, vh = o.line ? 0 : 38, y1 = H - 22 - vh, n = c.length, bw = x1 / n, X = i => (i + 0.5) * bw; let lo = Math.min(...c.map(q => o.line ? q.c : q.l), ...o.av.flatMap(a => a.v.filter(q => q != null))), hi = Math.max(...c.map(q => o.line ? q.c : q.h), ...o.av.flatMap(a => a.v.filter(q => q != null))); const pd = (Math.log(hi / lo) || 0.02) * 0.05; lo = Math.log(lo) - pd; hi = Math.log(hi) + pd; const Y = p => y1 - (Math.log(p) - lo) / (hi - lo) * (y1 - y0), px = c.at(-1).c;
+  const path = v => { let d = '', on = 0; v.forEach((q, i) => { if (q == null) { on = 0; return; } d += (on ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q).toFixed(1); on = 1; }); return d; }, inn = l => Math.log(l.p) > lo && Math.log(l.p) < hi, LV = [...o.L.res.map(l => ({ p: l.p, c: 'var(--dn)' })), ...o.L.sup.map(l => ({ p: l.p, c: 'var(--up)' }))].filter(inn), T = spread([...LV.map(l => ({ y: Y(l.p), t: o.f(l.p), c: l.c })), { y: Y(px), t: o.f(px), now: 1 }], y0 + 5, y1), mv = Math.max(...c.map(q => q.v || 0), 1e-12); let h = '';
+  if (o.line) h += `<path d="${path(c.map(q => q.c))}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`; else c.forEach((q, i) => { const g = q.c >= q.o, k = g ? 'var(--up)' : 'var(--dn)', a = Y(Math.max(q.o, q.c)), b = Y(Math.min(q.o, q.c)), z = Math.max(1, bw * 0.7), vv = q.v / mv * (vh - 4); h += `<rect x="${(X(i) - z / 2).toFixed(1)}" y="${(H - 22 - vv).toFixed(1)}" width="${z.toFixed(1)}" height="${vv.toFixed(1)}" fill="${k}" opacity=".35"/><rect x="${(X(i) - 0.5).toFixed(1)}" y="${Y(q.h).toFixed(1)}" width="1" height="${Math.max(1, Y(q.l) - Y(q.h)).toFixed(1)}" fill="${k}"/><rect x="${(X(i) - z / 2).toFixed(1)}" y="${a.toFixed(1)}" width="${z.toFixed(1)}" height="${Math.max(1, b - a).toFixed(1)}" fill="${k}"/>`; });
+  h += o.av.map(a => `<path d="${path(a.v)}" fill="none" stroke="${a.c}" stroke-width="1.5"/>`).join('') + LV.map(l => `<line x1="0" x2="${x1}" y1="${Y(l.p).toFixed(1)}" y2="${Y(l.p).toFixed(1)}" stroke="${l.c}" stroke-dasharray="6 5" opacity=".75"/>`).join('') + T.map(t => (t.now ? `<rect x="${x1 + 2}" y="${(t.y - 8.5).toFixed(1)}" width="${R - 2}" height="17" rx="3" style="fill:var(--ink)"/>` : '') + `<text x="${x1 + 5}" y="${(t.y + 4).toFixed(1)}" style="fill:${t.now ? 'var(--bg);font-weight:700' : t.c}">${t.t}</text>`).join('');
+  const sh = t => new Date(t).toLocaleDateString('en-GB', ['1d', '1w'].includes(o.i) ? { month: 'short', year: '2-digit' } : { day: '2-digit', month: 'short' }); h += [[0, 'start'], [n >> 1, 'middle'], [n - 1, 'end']].map(([i, a]) => `<text x="${i ? X(i) : 0}" y="${H - 5}" text-anchor="${a}">${sh(c[i].t)}</text>`).join(''); HV = { id, bw, n, y0, y1, say: i => dt(c[i].t, o.i) + ' · ' + (o.line ? o.f(c[i].c) : `O ${fx(c[i].o)}  H ${fx(c[i].h)}  L ${fx(c[i].l)}  C ${fx(c[i].c)}`) };
+  return `<svg id="${id}" viewBox="0 0 ${w} ${H}" height="${H}" role="img" aria-label="${o.a}">${h}<line id="hx" y1="${y0}" y2="${H - 22}" stroke="var(--mut)" visibility="hidden"/></svg><div class="rd" id="rd"></div>`;
+}
+const avs = (v, k, n) => { const o = v.length - n; return Array.from({ length: n }, (_, i) => o + i + 1 >= k ? PBX.avg(v, k, o + i + 1) : null); }, seg = (at, A, cur) => `<div class="seg">${Object.entries(A).map(([k, t]) => `<button data-${at}="${k}" aria-pressed="${k === cur}">${t}</button>`).join('')}</div>`, pill = s => `<span class="pill ${s > 0 ? 'pu' : s < 0 ? 'pd' : ''}">`;
+const lg = L => `<div class="lg">${L.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`, rs = r => r >= 70 ? 'داغ؛ تند بالا رفته' : r <= 30 ? 'سرد؛ تند پایین آمده' : 'معمولی';
+/* ---------- pages ---------- */
+async function pgC() { // price, trend and the volume-profile levels of the last 30 days
+  const s = st.s, [c, h] = await Promise.all([kl(s, st.tf, 260), kl(s, '1h', 720, false, 6e4)]), v = c.map(x => x.c), px = v.at(-1), S = PBX.state(v), r = PBX.rsi(v), n = Math.min(110, c.length), A = h.length > 100 ? VPE.levels(h, px) : null, pk = Q => (Q || []).filter(l => l.str > 1).slice(0, 3), L = { res: pk(A?.res), sup: pk(A?.sup) }, row = (l, t) => `<tr><td class="${t > 0 ? 'd' : 'u'}">${t > 0 ? 'مقاومت' : 'حمایت'}</td><td>${N(fp(l.p))}</td><td>${N((l.p / px - 1 >= 0 ? '+' : '') + ((l.p / px - 1) * 100).toFixed(1) + '%')}</td><td>${l.str === 3 ? 'قوی' : 'متوسط'}</td></tr>`;
+  return seg('tf', TF, st.tf) + chart('cv', c.slice(-n), { f: fx, L, i: st.tf, a: 'نمودار ' + s, av: [{ v: avs(v, 20, n), c: 'var(--avg)' }, { v: avs(v, 50, n), c: 'var(--mut)' }] }) + lg([['var(--avg)', 'میانگین ۲۰'], ['var(--mut)', 'میانگین ۵۰'], ['var(--dn)', 'مقاومت'], ['var(--up)', 'حمایت']])
+    + `<div class="box"><p class="big">${S ? `روند ${TF[st.tf]}: ${pill(S.s)}${S.s > 0 ? 'صعودی' : S.s < 0 ? 'نزولی' : 'نامشخص'}</span>` : 'داده برای روند کافی نیست.'}</p><ul>${S ? `<li>${S.s > 0 ? 'قیمت بالای هر دو میانگین است و میانگین ۲۰ بالا می‌رود.' : S.s < 0 ? 'قیمت زیر هر دو میانگین است و میانگین ۲۰ پایین می‌آید.' : 'نشانه‌ها با هم جور نیستند؛ جهت روشنی نیست.'}</li>` : ''}${r == null ? '' : `<li>RSI: ${N(r.toFixed(0))} · ${rs(r)}</li>`}</ul></div><h2>حمایت و مقاومت</h2>${L.res.length + L.sup.length ? `<table><tr><th>نوع</th><th>قیمت</th><th>فاصله</th><th>قدرت</th></tr>${[...L.res].reverse().map(l => row(l, 1)).join('')}${L.sup.map(l => row(l, -1)).join('')}</table>` : '<p class="m">سطح مهمی پیدا نشد.</p>'}<p class="s m">سطح‌ها از حجم معامله‌ی ۳۰ روز اخیر بایننس حساب می‌شود. اپ دسکتاپ داده‌ی کوین‌بیس را دارد، پس عددها کمی فرق می‌کند.</p>`;
+}
+async function pgF() { // aggressive buying minus aggressive selling
+  const s = st.s, [i, n, g] = { h1: ['5m', 12, 1], h4: ['5m', 48, 4], d1: ['15m', 96, 6], d7: ['1h', 168, 12] }[st.fw], [a, f, d, fd] = await Promise.all([kl(s, i, n), kl(s, i, n, true).catch(e => e.status === 400 ? null : 'x'), kl(s, '1d', 31, false, 6e5), kl(s, '1d', 31, true, 6e5).catch(() => null)]), F = Array.isArray(f) ? f : null, sm = Q => { const q = Q.reduce((z, x) => z + x.q, 0), b = Q.reduce((z, x) => z + x.b, 0); return { q, b, s: q - b, n: 2 * b - q }; }, A = sm(a), B = F ? sm(F) : null, T = { q: A.q + (B?.q || 0), b: A.b + (B?.b || 0) }; T.s = T.q - T.b; T.n = T.b - T.s; const r = T.q ? T.n / T.q : 0, ch = a.at(-1).c / a[0].o - 1;
+  const M = new Map((F || []).map(x => [x.t, x])), G = []; for (let k = 0; k < n && k < a.length; k += g) { const z = a.slice(k, k + g), y = z.map(x => M.get(x.t)).filter(Boolean), p = sm([...z, ...y]); G.push({ t: z[0].t, ...p }); } const w = W(), H = 190, mid = 88, mx = Math.max(...G.flatMap(x => [x.b, x.s]), 1), bw = w / G.length, z = bw * 0.68; HV = { id: 'fv', bw, n: G.length, say: k => `${dt(G[k].t, i)} · ↓ ${usd(G[k].b)} · ↑ ${usd(G[k].s)} · = ${G[k].n < 0 ? '−' : '+'}${usd(G[k].n)}` };
+  const svg = `<svg id="fv" viewBox="0 0 ${w} ${H}" height="${H}" role="img" aria-label="ورود و خروج در طول زمان">${G.map((x, k) => { const X = k * bw + (bw - z) / 2, u = x.b / mx * 78, e = x.s / mx * 78; return `<rect x="${X.toFixed(1)}" y="${(mid - u).toFixed(1)}" width="${z.toFixed(1)}" height="${u.toFixed(1)}" fill="var(--up)"/><rect x="${X.toFixed(1)}" y="${mid + 1}" width="${z.toFixed(1)}" height="${e.toFixed(1)}" fill="var(--dn)"/>`; }).join('')}<text x="0" y="${H - 5}">${dt(G[0].t, i)}</text><text x="${w}" y="${H - 5}" text-anchor="end">اکنون</text><line id="hx" y1="4" y2="${H - 20}" stroke="var(--mut)" visibility="hidden"/></svg><div class="rd" id="rd"></div>`;
+  const av = Q => { const z = Q?.slice(0, -1).slice(-30); return z?.length ? z.reduce((q, x) => q + x.q, 0) / z.length : 0; }, day = av(d) + (F ? av(fd) : 0), say = Math.abs(r) < 0.01 ? 'خرید و فروش تهاجمی تقریباً برابرند.' : r > 0 ? r > 0.05 ? 'خریدارها به‌وضوح عجول‌ترند.' : 'خریدارها کمی عجول‌ترند.' : r < -0.05 ? 'فروشنده‌ها به‌وضوح عجول‌ترند.' : 'فروشنده‌ها کمی عجول‌ترند.', row = (t, x) => `<tr><td>${t}</td>${x ? `<td>${N(usd(x.b), 'u')}</td><td>${N(usd(x.s), 'd')}</td><td>${net(x.n)}</td>` : `<td colspan="3" class="m">${f === 'x' ? 'داده نیامد' : 'این ارز را ندارد'}</td>`}</tr>`;
+  return seg('fw', FW, st.fw) + `<div class="two"><div class="i"><span class="s">ورود (خرید تهاجمی)</span><b class="n u">${usd(T.b)}</b></div><div class="o"><span class="s">خروج (فروش تهاجمی)</span><b class="n d">${usd(T.s)}</b></div></div><div class="bar" role="img" aria-label="سهم خرید ${(T.b / (T.q || 1) * 100).toFixed(1)}٪"><i style="width:${(T.b / (T.q || 1) * 100).toFixed(1)}%"></i></div><div class="box"><p class="big">خالص ${net(T.n)}</p><ul><li>${say}</li><li>قیمت در این مدت: ${P(ch, 2)}</li><li>${N(Math.abs(r * 100).toFixed(1) + '%')} کل حجم (${N(usd(T.q))})</li>${st.fw === 'd1' && day ? `<li>حجم این ۲۴ ساعت ${N(Math.round(T.q / day * 100) + '%')} میانگین روزانه‌ی ۳۰ روز اخیر است (${N(usd(day))}).</li>` : ''}</ul></div>${svg}<table><tr><th>بازار</th><th>ورود</th><th>خروج</th><th>خالص</th></tr>${row('اسپات', A)}${row('فیوچرز', B)}</table><p class="s m">فقط بایننس؛ اپ دسکتاپ چند صرافی را جمع می‌زند. ورود یعنی خریدار عجول‌تر بوده، نه این‌که پول تازه آمده. این عدد جهت بعدی قیمت را پیش‌بینی نمی‌کند.</p>`;
+}
+let AL = { t: 0, R: [], b30: null };
+async function alts() { if (Date.now() - AL.t < 3e5) return AL; const L = COINS.map(x => x[0]).filter(s => s !== 'BTC'), b = await kl('BTC', '1d', 366, false, 6e4), R = []; let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) { const s = L[i++]; try { const x = PBX.read(PBX.ratio(await kl(s, '1d', 366, false, 3e5), b, D1)); if (x) R.push({ ...x, st: x.s, s }); } catch {} } })); if (R.length < 5) throw new Error('داده‌ی کافی نرسید'); return AL = { t: Date.now(), R, b }; }
+async function pgB() {
+  if (st.s !== 'BTC') st.alt = st.s; const s = st.alt, [a, b, X] = await Promise.all([kl(s, '1d', 366, false, 6e4), kl('BTC', '1d', 366, false, 6e4), alts()]), r = PBX.ratio(a, b, D1), x = PBX.read(r); let h = '';
+  if (x) { const v = r.map(q => q.c), n = Math.min(300, v.length), l = t => `${N(fb(t.p))} (${N((t.p / x.p - 1 >= 0 ? '+' : '') + ((t.p / x.p - 1) * 100).toFixed(1) + '%')})`;
+    h = `<div class="px"><b class="n" style="font-size:22px">${s}/BTC</b><b class="n" style="font-size:22px">${fb(x.p)}</b>${pill(x.s)}${x.s > 0 ? 'قوی‌تر' : x.s < 0 ? 'ضعیف‌تر' : 'نامشخص'}</span></div>` + chart('bv', r.slice(-n), { line: 1, H: 260, f: fb, L: x.L, i: '1d', a: s + ' به بیت‌کوین', av: [{ v: avs(v, 20, n), c: 'var(--avg)' }, { v: avs(v, 50, n), c: 'var(--mut)' }] }) + `<div class="box"><p class="big">${x.s > 0 ? `${N(s)} الان از بیت‌کوین قوی‌تر است.` : x.s < 0 ? `${N(s)} الان از بیت‌کوین ضعیف‌تر است.` : `معلوم نیست ${N(s)} از بیت‌کوین جلو می‌زند یا عقب می‌افتد.`}</p><ul><li>۳۰ روز اخیر: ${N(s)} به دلار ${P(x.u30)}، بیت‌کوین ${P(x.b30)}، نسبت به بیت‌کوین ${P(x.d30)}</li>${x.L.res[0] ? `<li>مقاومت: ${l(x.L.res[0])}</li>` : ''}${x.L.sup[0] ? `<li>حمایت: ${l(x.L.sup[0])}</li>` : ''}<li>RSI: ${N(x.rsi.toFixed(0))} · ${rs(x.rsi)}</li></ul></div>`; } else h = `<p class="m">برای ${N(s)} هنوز داده‌ی کافی نیست.</p>`;
+  const k = st.pk, B = PBX.breadth(X.R, k), Q = X.R.filter(q => q[k] != null).sort((p, q) => q[k] - p[k]); return h + `<h2>همه‌ی آلت‌کوین‌ها در برابر بیت‌کوین</h2>${seg('pk', PK, k)}${B ? `<p class="big">${N(B.n)} از ${N(B.of)} آلت‌کوین از بیت‌کوین بهتر بوده‌اند.</p><div class="bar"><i style="width:${(B.n / B.of * 100).toFixed(1)}%"></i></div>` : ''}<table><tr><th>ارز</th><th>به بیت‌کوین</th><th>${PK[k]}</th><th>وضعیت</th></tr>${Q.map(q => `<tr><td><button data-s="${q.s}">${q.s}</button></td><td>${N(fb(q.p))}</td><td>${P(q[k])}</td><td>${pill(q.st)}${q.st > 0 ? 'قوی‌تر' : q.st < 0 ? 'ضعیف‌تر' : 'نامشخص'}</span></td></tr>`).join('')}</table><p class="s m">این وضعیت می‌گوید تا الان چه شده، نه این‌که بعدش چه می‌شود: در حدود ۳ سال داده، «قوی‌تر»ها در ۳۷٪ موارد تا ۳۰ روز بعد هم از بیت‌کوین جلو زدند و «ضعیف‌تر»ها در ۳۹٪.</p>`;
+}
+let GL = { t: 0 };
+async function pgM() {
+  if (Date.now() - GL.t > 3e5) { const [g, f] = await Promise.all([J('https://api.coingecko.com/api/v3/global').catch(() => null), J('https://api.alternative.me/fng/?limit=1').catch(() => null)]); GL = { t: g && f ? Date.now() : Date.now() - 27e4, g: g?.data || GL.g, f: f?.data?.[0] || GL.f }; }
+  const g = GL.g, f = GL.f && +GL.f.value, L = COINS.filter(x => st.T[x[0]]); return `<div class="box"><p class="s m" style="margin:0">ارزش کل بازار کریپتو</p>${g ? `<p class="big" style="font-size:28px">${N(usd(g.total_market_cap.usd))}</p><ul><li>سهم بیت‌کوین: ${N(g.market_cap_percentage.btc.toFixed(1) + '%')}</li><li>سهم اتریوم: ${N(g.market_cap_percentage.eth.toFixed(1) + '%')}</li><li>حجم ۲۴ ساعت: ${N(usd(g.total_volume.usd))}</li></ul>` : '<p>CoinGecko الان جواب نداد؛ خودکار دوباره تلاش می‌شود.</p>'}</div>${isFinite(f) && GL.f ? `<div class="box"><p class="big">ترس و طمع: ${N(f)} · ${f < 25 ? 'ترس شدید' : f < 45 ? 'ترس' : f <= 55 ? 'خنثی' : f <= 75 ? 'طمع' : 'طمع شدید'}</p><p class="s m">صفر یعنی ترس کامل، ۱۰۰ یعنی طمع کامل.</p></div>` : ''}<h2>ارزهای مهم</h2><table><tr><th>ارز</th><th>قیمت</th><th>۲۴ ساعت</th><th>حجم</th></tr>${L.map(([s]) => `<tr><td><button data-s="${s}">${s}</button></td><td>${N(fp(st.T[s].p))}</td><td>${P(st.T[s].ch)}</td><td class="m">${N(usd(st.T[s].q))}</td></tr>`).join('')}</table><p class="s m">قیمت‌ها از بایننس، ارزش بازار از CoinGecko، ترس و طمع از alternative.me. این برنامه آموزشی است و توصیه‌ی خرید یا فروش نیست.</p>`;
+}
+/* ---------- running ---------- */
+let run = 0; const PG = { c: pgC, f: pgF, b: pgB, m: pgM };
+async function show(quiet) {
+  const me = ++run; $('tabs').innerHTML = TABS.map(([k, t]) => `<button data-t="${k}"${k === st.tab ? ' aria-current="page"' : ''}>${t}</button>`).join(''); if (!quiet) $('v').innerHTML = '<p class="m">در حال گرفتن داده…</p>';
+  try { const h = await PG[st.tab](); if (me !== run) return; if (quiet && document.querySelector('#hx[visibility=visible]')) return; const a = document.activeElement?.closest?.('#v button'), q = a && [...a.attributes].find(x => x.name.startsWith('data-')); $('v').innerHTML = h; if (q) $('v').querySelector(`[${q.name}="${q.value}"]`)?.focus({ preventScroll: true }); } catch (e) { if (me !== run || quiet) return; $('v').innerHTML = `<div class="err"><p>داده نیامد. اینترنت را بررسی کن؛ شاید بایننس در شبکه‌ی تو بسته باشد.</p><button data-re="1">تلاش دوباره</button></div>`; console.error(e); }
+}
+const buzz = () => { try { tg?.HapticFeedback?.selectionChanged(); } catch {} }; let tg = null;
+const pick = s => { st.s = s; $('coin').value = s; if (s !== 'BTC') st.alt = s; save(); head(); };
+$('coin').innerHTML = COINS.map(([s]) => `<option value="${s}">${nm(s)}</option>`).join(''); $('coin').value = 'BTC'; $('coin').addEventListener('change', e => { pick(e.target.value); if (st.tab === 'm') st.tab = 'c'; show(); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; st.tab = b.dataset.t; save(); buzz(); scrollTo(0, 0); show(); });
+$('v').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.s) { pick(d.s); if (st.tab === 'm') st.tab = 'c'; scrollTo(0, 0); } else if (d.tf) st.tf = d.tf; else if (d.fw) st.fw = d.fw; else if (d.pk) st.pk = d.pk; if (d.re) ticks().catch(() => {}); save(); buzz(); show(!!(d.tf || d.fw || d.pk)); });
+const hv = e => { const s = e.target.closest?.('svg'), l = $('hx'); if (!s || !HV || s.id !== HV.id || !l) return; const r = s.getBoundingClientRect(), k = s.viewBox.baseVal.width / r.width, i = Math.floor((e.clientX - r.left) * k / HV.bw); if (i < 0 || i >= HV.n) return; const x = (i + 0.5) * HV.bw; l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('visibility', 'visible'); $('rd').textContent = HV.say(i); }, off = () => { $('hx')?.setAttribute('visibility', 'hidden'); if ($('rd')) $('rd').textContent = ''; };
+$('v').addEventListener('pointerdown', hv); $('v').addEventListener('pointermove', hv); $('v').addEventListener('pointerleave', off); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') setTimeout(off, 1500); }); addEventListener('pointercancel', off);
+const theme = () => { const t = tg?.platform && tg.platform !== 'unknown' ? tg.colorScheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; root.dataset.t = t; try { const c = t === 'dark' ? '#0e131a' : '#ffffff'; tg?.setHeaderColor?.(c); tg?.setBackgroundColor?.(c); } catch {} };
+window.tgReady = () => { tg = window.Telegram?.WebApp || null; if (tg) { try { tg.ready(); tg.expand(); tg.onEvent('themeChanged', theme); if (tg.isVersionAtLeast?.('7.7')) tg.disableVerticalSwipes(); } catch {} } theme(); }; theme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; show(true); } });
+ticks().catch(() => { $('px').textContent = '–'; }).finally(() => show()); setInterval(() => { if (!document.hidden) ticks().catch(() => {}); }, 10000); setInterval(() => { if (!document.hidden) show(true); }, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { ticks().catch(() => {}); show(true); } });
+}
+</script>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="tgReady()"></script>
+</body></html>
